@@ -1,51 +1,63 @@
 package challenge.logic;
 
 import challenge.service.ChallengeService;
-import challenge.service.Question;
 
-/**
- * DialogLogic controls the flow of the challenge:
- * - current question index
- * - score
- * - progression
- */
 public class DialogLogic {
 
-    private final ChallengeService challengeService;
+    private final ChallengeService service;
+
     private int currentIndex = 0;
     private int score = 0;
 
-    public DialogLogic(ChallengeService challengeService) {
-        this.challengeService = challengeService;
+    public DialogLogic(ChallengeService service) {
+        this.service = service;
     }
 
-    public String getWelcomeMessage() {
-        return "Welcome to ChallengeBot! Answer the questions as best as you can.\n";
+    // --- Reset le quiz ---
+    public void reset() {
+        currentIndex = 0;
+        score = 0;
     }
 
-    public boolean isFinished() {
-        return currentIndex >= challengeService.getTotalQuestions();
+    // --- Passe à la question suivante ---
+    public void nextQuestion() {
+        if (currentIndex < service.getTotalQuestions() - 1) {
+            currentIndex++;
+        } else {
+            currentIndex = service.getTotalQuestions(); // marque comme terminé
+        }
     }
 
+    // --- Retourne le texte de la question actuelle ---
     public String getCurrentQuestionText() {
-        Question q = challengeService.getQuestion(currentIndex);
-        return q.getText();
+        return service.getQuestion(currentIndex).getQuestion();
     }
 
+    // --- Traite la réponse ---
     public String processAnswer(String userAnswer) {
-        boolean correct = challengeService.isCorrectAnswer(currentIndex, userAnswer);
+        boolean correct = service.getQuestion(currentIndex).isCorrect(userAnswer);
 
-        String feedback;
         if (correct) {
             score++;
-            feedback = "Correct!";
-        } else {
-            String correctAnswer = challengeService.getQuestion(currentIndex).getAnswer();
-            feedback = "Incorrect. The correct answer was: " + correctAnswer;
         }
 
-        currentIndex++;
+        String feedback = correct ? "Correct!" :
+                "Incorrect. The correct answer was: " + service.getQuestion(currentIndex).getAnswer();
+
+        // Passe à la question suivante ou marque la fin
+        if (currentIndex < service.getTotalQuestions() - 1) {
+            currentIndex++;
+        } else {
+            // On marque explicitement la fin du quiz
+            currentIndex = service.getTotalQuestions();
+        }
+
         return feedback;
+    }
+
+    // --- Vérifie si le quiz est terminé ---
+    public boolean isFinished() {
+        return currentIndex >= service.getTotalQuestions();
     }
 
     public int getScore() {
@@ -53,11 +65,6 @@ public class DialogLogic {
     }
 
     public int getTotalQuestions() {
-        return challengeService.getTotalQuestions();
+        return service.getTotalQuestions();
     }
 }
-// TODO: Add welcome message
-// TODO: Add method to get current question text
-// TODO: Add method to process user answer
-// TODO: Add method to check if challenge is finished
-

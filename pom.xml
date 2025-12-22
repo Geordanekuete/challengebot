@@ -4,7 +4,7 @@
 
     <modelVersion>4.0.0</modelVersion>
 
-    <!-- Identité propre du projet -->
+    <!-- Identité du projet -->
     <groupId>com.challengebot</groupId>
     <artifactId>ChallengeBot</artifactId>
     <version>1.0</version>
@@ -20,6 +20,17 @@
 
     <dependencies>
 
+        <!-- Telegram Bot API -->
+        <dependency>
+            <groupId>org.telegram</groupId>
+            <artifactId>telegrambots</artifactId>
+            <version>6.8.0</version>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-nop</artifactId>
+            <version>2.0.9</version>
+        </dependency>
         <!-- JUnit 5 -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
@@ -51,13 +62,13 @@
                 </configuration>
             </plugin>
 
-            <!-- Exec plugin pour lancer le bot console -->
+            <!-- Exec plugin (without MainClass) -->
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
-                <version>3.6.2</version>
+                <version>3.1.0</version>
                 <configuration>
-                    <mainClass>challenge.console.ConsoleInterface</mainClass>
+                    <mainClass>challenge.Main</mainClass>
                 </configuration>
             </plugin>
 

@@ -1,23 +1,24 @@
 package challenge.service;
 
-/**
- * Simple data class representing a question and its correct answer.
- */
 public class Question {
 
-    private final String text;
+    private final String question;
     private final String answer;
 
-    public Question(String text, String answer) {
-        this.text = text;
+    public Question(String question, String answer) {
+        this.question = question;
         this.answer = answer;
     }
 
-    public String getText() {
-        return text;
+    public String getQuestion() {
+        return question;
     }
 
     public String getAnswer() {
         return answer;
+    }
+
+    public boolean isCorrect(String userAnswer) {
+        return answer.equalsIgnoreCase(userAnswer.trim());
     }
 }
