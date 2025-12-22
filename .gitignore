@@ -1,0 +1,40 @@
+# === Java / Compilation ===
+*.class
+*.log
+
+# === Packages / Archives ===
+*.jar
+*.war
+*.nar
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# === JVM crash logs ===
+hs_err_pid*
+
+# === IDE (IntelliJ IDEA) ===
+.idea/
+*.iml
+
+# === IDE (VS Code) ===
+.vscode/
+
+# === Maven build output ===
+target/
+surefire-reports/
+
+# === Maven Wrapper (si utilisé) ===
+.mvn/
+mvnw
+mvnw.cmd
+
+# === Local config / secrets ===
+config.properties
+.env
+
+# === OS / Editor files ===
+.DS_Store
+*.swp
+*~
