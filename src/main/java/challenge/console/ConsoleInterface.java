@@ -5,31 +5,25 @@ import challenge.service.ChallengeService;
 
 import java.util.Scanner;
 
-/**
- * ConsoleInterface handles user input/output
- * and contains the main() entry point.
- */
 public class ConsoleInterface {
 
     public static void main(String[] args) {
-        ChallengeService service = new ChallengeService();
-        DialogLogic logic = new DialogLogic(service);
         Scanner scanner = new Scanner(System.in);
+        DialogLogic logic = new DialogLogic(new ChallengeService());
 
-        System.out.println(logic.getWelcomeMessage());
+        System.out.println("Welcome to ChallengeBot! Answer the questions as best as you can.");
 
         while (!logic.isFinished()) {
-            System.out.println("Question " + (logic.getTotalQuestions() - (logic.getTotalQuestions() - 1)) + ":");
+            System.out.println("\nQuestion:");
             System.out.println(logic.getCurrentQuestionText());
+
             System.out.print("Your answer: ");
+            String answer = scanner.nextLine();
 
-            String userAnswer = scanner.nextLine();
-            String feedback = logic.processAnswer(userAnswer);
-
-            System.out.println(feedback + "\n");
+            System.out.println(logic.processAnswer(answer));
         }
 
-        System.out.println("Challenge finished!");
+        System.out.println("\nChallenge finished!");
         System.out.println("Your score: " + logic.getScore() + "/" + logic.getTotalQuestions());
     }
 }
