@@ -29,6 +29,6 @@ public class ConsoleInterface {
 }
 
         // TODO: Add console loop (done)
-        // TODO: Print welcome message
-        // TODO: Ask questions and read user input
-        // TODO: Print feedback
+        // TODO: Print welcome message (done)
+        // TODO: Ask questions and read user input(done)
+        // TODO: Print feedback(done)

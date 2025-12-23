@@ -2,6 +2,7 @@ package challenge.telegram;
 
 import challenge.logic.DialogLogic;
 import challenge.service.ChallengeService;
+import challenge.service.UserSessionStore;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
 import org.telegram.telegrambots.meta.TelegramBotsApi;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
@@ -13,20 +14,24 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.util.Properties;
 
+/**
+ * Telegram adapter class.
+ * Handles Telegram API only.
+ * Does NOT contain dialog logic.
+ */
 public class TelegramBot extends TelegramLongPollingBot {
 
     private final String botToken;
     private final String botUsername;
 
     private final ChallengeService service = new ChallengeService();
-    private final DialogLogic logic = new DialogLogic(service);
+    private final UserSessionStore sessionStore = new UserSessionStore(service);
 
     public TelegramBot() {
         System.out.println("TelegramBot starting...");
 
         Properties props = new Properties();
         try {
-
             props.load(new FileInputStream("config.properties"));
             System.out.println("Config loaded");
         } catch (IOException e) {
@@ -40,7 +45,6 @@ public class TelegramBot extends TelegramLongPollingBot {
         System.out.println("Username = " + botUsername);
 
         try {
-            //to register the bot
             TelegramBotsApi api = new TelegramBotsApi(DefaultBotSession.class);
             api.registerBot(this);
             System.out.println("Bot Started!");
@@ -48,8 +52,6 @@ public class TelegramBot extends TelegramLongPollingBot {
             System.out.println("ERROR registering bot: " + e.getMessage());
             throw new RuntimeException("Failed to register bot", e);
         }
-
-
     }
 
     @Override
@@ -71,17 +73,22 @@ public class TelegramBot extends TelegramLongPollingBot {
             return;
         }
 
-        String chatId = update.getMessage().getChatId().toString();
+        long chatId = update.getMessage().getChatId();
+        String chatIdStr = String.valueOf(chatId);
         String text = update.getMessage().getText();
+
+        // Get or create user session
+        DialogLogic logic = sessionStore.getOrCreateSession(chatId);
 
         switch (text) {
 
             case "/start":
-                send(chatId, "Я ChallengeBot. Напишите /challenge чтобы получить задание или /help(помочь).");
+                sessionStore.resetSession(chatId);
+                send(chatIdStr, "Я ChallengeBot. Напишите /challenge чтобы получить задание или /help.");
                 break;
 
             case "/help":
-                send(chatId,
+                send(chatIdStr,
                         "/start — перезапустить бота\n" +
                                 "/challenge — начать новый челлендж\n" +
                                 "/next — перейти к следующему вопросу\n" +
@@ -89,52 +96,48 @@ public class TelegramBot extends TelegramLongPollingBot {
                 break;
 
             case "/challenge":
-                logic.reset();
-                send(chatId, logic.getCurrentQuestionText());
+                sessionStore.resetSession(chatId);
+                send(chatIdStr, logic.getCurrentQuestionText());
                 break;
 
             case "/next":
                 if (logic.isFinished()) {
-                    send(chatId, "Вы уже прошли все вопросы. Напишите /challenge чтобы начать заново.");
+                    send(chatIdStr, "Вы уже прошли все вопросы. Напишите /challenge чтобы начать заново.");
                     break;
                 }
                 logic.nextQuestion();
-                send(chatId, logic.getCurrentQuestionText());
+                send(chatIdStr, logic.getCurrentQuestionText());
                 break;
 
             case "/reset":
-                logic.reset();
-                send(chatId, "Прогресс сброшен. Напишите /challenge чтобы начать заново.");
+                sessionStore.resetSession(chatId);
+                send(chatIdStr, "Прогресс сброшен. Напишите /challenge чтобы начать заново.");
                 break;
 
             default:
-                // Commande inconnue
                 if (text.startsWith("/")) {
-                    send(chatId, "Неизвестная команда. Напишите /help.");
+                    send(chatIdStr, "Неизвестная команда. Напишите /help.");
                     return;
                 }
 
-                // Si le quiz est terminé → bloquer les réponses
                 if (logic.isFinished()) {
-                    send(chatId, "Вы уже завершили челлендж. Напишите /challenge чтобы начать заново.");
+                    send(chatIdStr, "Вы уже завершили челлендж. Напишите /challenge чтобы начать заново.");
                     return;
                 }
 
-                // Réponse normale
                 String feedback = logic.processAnswer(text);
-                send(chatId, feedback);
+                send(chatIdStr, feedback);
 
-                // Si terminé → afficher score
                 if (logic.isFinished()) {
-                    send(chatId, "Ваш результат: " + logic.getScore() + "/" + logic.getTotalQuestions());
+                    send(chatIdStr, "Ваш результат: " + logic.getScore() + "/" + logic.getTotalQuestions());
                     return;
                 }
 
-                // SINON → envoyer automatiquement la question suivante
-                send(chatId, logic.getCurrentQuestionText());
+                send(chatIdStr, logic.getCurrentQuestionText());
                 break;
         }
     }
+
     private void send(String chatId, String text) {
         try {
             execute(new SendMessage(chatId, text));
